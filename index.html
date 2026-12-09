@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1ece1">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<title>Galeri Privat</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f1ece1;--panel:#e7e1d3;--panel2:#ddd6c5;--sheet:#faf7f0;--line:#d6cfbd;--text:#2e2b25;--mute:#756f62;--accent:#3b7a78;--danger:#b4453c;--vbg:#e9e4d8;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input{font:inherit;-webkit-user-select:text;user-select:text}
+[hidden]{display:none!important}
+i{display:inline-grid;place-items:center;width:24px;height:24px}
+i svg{width:24px;height:24px}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:rgba(241,236,225,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(10px + var(--st)) 12px 10px 12px;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.lt{display:flex;align-items:center;min-width:0;flex:1}
+.tt{min-width:0;padding-left:4px}
+#btnBack+.tt{padding-left:0}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58vw}
+#count{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.acts{display:flex;gap:2px}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--text);flex:none}
+.ib:active{background:var(--panel2)}
+.ib.danger{color:var(--danger)}
+#selCount{font-weight:600;flex:1;padding-left:6px}
+#tabs{display:flex;gap:8px;padding:8px 4px 0}
+#tabs button{padding:7px 20px;border-radius:999px;background:var(--panel);color:var(--mute);font-weight:600;font-size:14px}
+#tabs button.on{background:var(--accent);color:#fff}
+
+/* grid */
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px 2px calc(110px + var(--sb))}
+@media(min-width:620px){#grid{grid-template-columns:repeat(5,1fr)}}
+#grid.albums{grid-template-columns:repeat(2,1fr);gap:16px 14px;padding:16px 14px calc(110px + var(--sb))}
+@media(min-width:620px){#grid.albums{grid-template-columns:repeat(4,1fr)}}
+.tile{position:relative;aspect-ratio:1;background:var(--panel);overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transition:transform .15s,border-radius .15s}
+.tile.sel img{transform:scale(.86);border-radius:10px}
+.chk{display:none;position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(40,36,28,.35);place-items:center;font-size:13px;line-height:1;color:transparent}
+.selecting .chk{display:grid}
+.tile.sel .chk{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.acard{min-width:0}
+.acard:active .cover{opacity:.8}
+.cover{aspect-ratio:1;border-radius:16px;background:var(--panel);overflow:hidden;display:grid;place-items:center;color:var(--mute);transition:opacity .1s}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cover i,.cover i svg{width:44px;height:44px}
+.aname{margin-top:8px;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acount{font-size:12.5px;color:var(--mute);margin-top:1px}
+#empty{text-align:center;color:var(--mute);padding:90px 32px;line-height:1.55}
+#empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+#fab{position:fixed;right:18px;bottom:calc(20px + var(--sb));width:58px;height:58px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(60,50,30,.25);z-index:20}
+#fab:active{transform:scale(.94)}
+#fab svg{width:28px;height:28px;stroke-width:2.2}
+
+/* overlays */
+.overlay{position:fixed;inset:0}
+#lock{display:none;z-index:100;background:var(--bg);align-items:center;justify-content:center}
+#lock.show{display:flex}
+.lockbox{display:flex;flex-direction:column;align-items:center;padding:24px;width:100%;max-width:340px}
+.lockicon{width:56px;height:56px;border-radius:18px;background:var(--panel);display:grid;place-items:center;color:var(--accent);margin-bottom:16px}
+.lockicon svg{width:28px;height:28px}
+#lockTitle{margin:0;font-size:20px;font-weight:650}
+#lockSub{margin:6px 0 0;color:var(--mute);font-size:14px;min-height:20px;text-align:center}
+#dots{display:flex;gap:14px;margin:24px 0 26px}
+#dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--mute);transition:background .1s,border-color .1s}
+#dots span.on{background:var(--accent);border-color:var(--accent)}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 22px}
+#pad button{width:76px;height:76px;border-radius:50%;background:var(--panel);font-size:28px;display:grid;place-items:center}
+#pad button:active{background:var(--panel2)}
+#pad button.ghost{background:none;visibility:hidden}
+#lockCancel{margin-top:22px;color:var(--mute);padding:10px 18px}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+
+#viewer{z-index:40;background:var(--vbg);display:flex;flex-direction:column}
+.vbar{display:flex;align-items:center;justify-content:space-between;padding:calc(6px + var(--st)) 6px 6px;background:linear-gradient(#e9e4d8f0,#e9e4d800);position:absolute;top:0;left:0;right:0;z-index:2}
+#vInfo{color:var(--mute);font-size:14px;font-weight:600}
+#vStage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#vImg{max-width:100%;max-height:100%;object-fit:contain}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;display:grid;place-items:center;background:rgba(250,247,240,.8);color:var(--text);z-index:2;box-shadow:0 2px 10px rgba(60,50,30,.15)}
+.nav.prev{left:0;border-radius:0 14px 14px 0}.nav.next{right:0;border-radius:14px 0 0 14px}
+
+#modal{z-index:60;background:rgba(70,62,45,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;background:var(--sheet);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--sb));max-height:88vh;overflow:auto;-webkit-user-select:text;user-select:text;box-shadow:0 -6px 30px rgba(60,50,30,.18)}
+.sheet-title{font-size:18px;font-weight:650;margin-bottom:8px;overflow-wrap:anywhere}
+.sheet-text{color:#4a463d;line-height:1.5;margin:6px 0 14px;white-space:pre-line;font-size:15px}
+.sheet-note{color:var(--mute);font-size:12.5px;line-height:1.5;margin:14px 0 0}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:16px}
+.row span{min-width:0;overflow-wrap:anywhere}
+.row:last-of-type{border-bottom:0}
+.row.danger{color:var(--danger)}
+.row i{color:var(--mute);flex:none}.row.danger i{color:var(--danger)}
+.btnrow{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.btn{padding:12px 20px;border-radius:12px;background:var(--panel2);font-weight:600}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger{background:var(--danger);color:#fff}
+.chk-row{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin:0 0 14px}
+.chk-row input{width:18px;height:18px;accent-color:var(--accent)}
+.txt{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#fffdf8;color:var(--text);font-size:16px;margin:8px 0 16px;outline:none}
+.txt:focus{border-color:var(--accent)}
+.err{color:var(--danger);font-size:13px;margin:-8px 0 14px}
+.err:empty{display:none}
+
+#toast{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translate(-50%,16px);background:#4b5e5c;color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:88vw;text-align:center;box-shadow:0 6px 20px rgba(60,50,30,.25)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar" id="topMain">
+    <div class="lt">
+      <button class="ib" id="btnBack" aria-label="Kembali" hidden><i data-i="left"></i></button>
+      <div class="tt"><h1 id="title">Galeri</h1><span id="count"></span></div>
+    </div>
+    <div class="acts">
+      <button class="ib" id="btnLock" aria-label="Kunci sekarang"><i data-i="lock"></i></button>
+      <button class="ib" id="btnMenu" aria-label="Menu"><i data-i="dots"></i></button>
+    </div>
+  </div>
+  <div class="bar" id="topSel" hidden>
+    <button class="ib" id="selClose" aria-label="Batal pilih"><i data-i="close"></i></button>
+    <span id="selCount"></span>
+    <div class="acts">
+      <button class="ib" id="selAll" aria-label="Pilih semua"><i data-i="selall"></i></button>
+      <button class="ib" id="selMove" aria-label="Pindah ke album"><i data-i="folder"></i></button>
+      <button class="ib" id="selExport" aria-label="Ekspor"><i data-i="download"></i></button>
+      <button class="ib danger" id="selDel" aria-label="Hapus"><i data-i="trash"></i></button>
+    </div>
+  </div>
+  <nav id="tabs"><button data-v="all" class="on">Semua</button><button data-v="albums">Album</button></nav>
+</header>
+
+<main id="grid"></main>
+<div id="empty" hidden><b id="emptyT"></b><span id="emptyX"></span></div>
+<button id="fab" aria-label="Tambah gambar"><i data-i="plus"></i></button>
+
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+<input type="file" id="zipIn" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+
+<div id="viewer" class="overlay" hidden>
+  <div class="vbar">
+    <button class="ib" id="vClose" aria-label="Tutup"><i data-i="close"></i></button>
+    <span id="vInfo"></span>
+    <div class="acts">
+      <button class="ib" id="vMove" aria-label="Pindah ke album"><i data-i="folder"></i></button>
+      <button class="ib" id="vSave" aria-label="Simpan ke Download"><i data-i="download"></i></button>
+      <button class="ib" id="vDel" aria-label="Hapus"><i data-i="trash"></i></button>
+    </div>
+  </div>
+  <div id="vStage"><img id="vImg" alt=""></div>
+  <button class="nav prev" id="vPrev" aria-label="Sebelumnya"><i data-i="left"></i></button>
+  <button class="nav next" id="vNext" aria-label="Berikutnya"><i data-i="right"></i></button>
+</div>
+
+<div id="modal" class="overlay" hidden><div class="sheet" id="sheet"></div></div>
+
+<div id="lock" class="overlay show">
+  <div class="lockbox" id="lockbox">
+    <div class="lockicon"><i data-i="lock"></i></div>
+    <h2 id="lockTitle">Galeri Privat</h2>
+    <p id="lockSub"></p>
+    <div id="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div id="pad"></div>
+    <button id="lockCancel" hidden>Batal</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+
+/* ---------- ikon ---------- */
+const ICON={
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  upload:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+  left:'<path d="M15 5l-7 7 7 7"/>',
+  right:'<path d="M9 5l7 7-7 7"/>',
+  back:'<path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6 6-6zM12 10l4 4M16 10l-4 4"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  selall:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'
+};
+function icons(root=document){
+  root.querySelectorAll('i[data-i]').forEach(el=>{
+    el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICON[el.dataset.i]+'</svg>';
+    el.removeAttribute('data-i');
+  });
+}
+
+/* ---------- util zip / file (tanpa DOM) ---------- */
+//#zip-start
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',avif:'image/avif',heic:'image/heic',heif:'image/heif'};
+function guessType(name){const m=/\.([a-z0-9]+)$/i.exec(name||'');return (m&&MIME[m[1].toLowerCase()])||'image/jpeg';}
+function isImage(f){return (f.type&&f.type.startsWith('image/'))||/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name||'');}
+function safeSeg(s){const v=String(s||'').replace(/[\\/:*?"<>|]/g,'_').trim();return (!v||/^\.+$/.test(v))?'_':v;}
+function uniqueName(path,used){
+  const parts=String(path||'gambar').split('/').map(safeSeg);
+  const name=parts.pop()||'gambar',dir=parts.length?parts.join('/')+'/':'';
+  const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';
+  let n=name,i=1;
+  while(used.has((dir+n).toLowerCase())){i++;n=base+' ('+i+')'+ext;}
+  used.add((dir+n).toLowerCase());return dir+n;
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+async function makeZip(list,onProg){
+  const enc=new TextEncoder(),parts=[],cd=[],used=new Set();let off=0;
+  const d=new Date();
+  const dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xffff;
+  const dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xffff;
+  for(let i=0;i<list.length;i++){
+    const it=list[i];if(onProg)onProg(i+1,list.length);
+    const nb=enc.encode(uniqueName(it.name,used));
+    const u8=new Uint8Array(await it.blob.arrayBuffer());
+    const crc=crc32(u8),size=u8.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);lh.setUint32(14,crc,true);lh.setUint32(18,size,true);
+    lh.setUint32(22,size,true);lh.setUint16(26,nb.length,true);lh.setUint16(28,0,true);
+    parts.push(lh.buffer,nb,it.blob);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+    c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);
+    c.setUint32(20,size,true);c.setUint32(24,size,true);c.setUint16(28,nb.length,true);
+    c.setUint32(42,off,true);
+    cd.push(c.buffer,nb);
+    off+=30+nb.length+size;
+  }
+  let cdSize=0;for(const p of cd)cdSize+=p.byteLength;
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,list.length,true);e.setUint16(10,list.length,true);
+  e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e.buffer],{type:'application/zip'});
+}
+async function readZip(file){
+  const buf=await file.arrayBuffer(),dv=new DataView(buf),u8=new Uint8Array(buf);
+  let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
+  if(e<0)throw new Error('bukan zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  const dec=new TextDecoder(),files=[];let skipped=0;
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true);
+    const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));
+    p+=46+nl+el+cl;
+    if(name.endsWith('/'))continue;
+    if(method!==0){skipped++;continue;}
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    const segs=name.split('/'),nm=segs.pop(),folder=segs.length?segs[segs.length-1]:'';
+    files.push({name:nm,folder,blob:new Blob([u8.subarray(ds,ds+csize)],{type:guessType(nm)})});
+  }
+  return {files,skipped};
+}
+//#zip-end
+
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(1)+' GB';
+const stamp=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());};
+
+/* ---------- database ---------- */
+let db;
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('galeri-privat',2);
+  r.onupgradeneeded=()=>{
+    const d=r.result;
+    if(!d.objectStoreNames.contains('images'))d.createObjectStore('images',{keyPath:'id',autoIncrement:true});
+    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta');
+    if(!d.objectStoreNames.contains('albums'))d.createObjectStore('albums',{keyPath:'id',autoIncrement:true});
+  };
+  r.onsuccess=()=>{db=r.result;db.onversionchange=()=>db.close();res();};r.onerror=()=>rej(r.error);
+});}
+function tx(store,mode,fn){return new Promise((res,rej)=>{
+  const t=db.transaction(store,mode),s=t.objectStore(store);let out;
+  const rq=fn(s);if(rq)rq.onsuccess=()=>{out=rq.result;};
+  t.oncomplete=()=>res(out);
+  t.onerror=e=>rej((e.target&&e.target.error)||t.error);
+  t.onabort=()=>rej(t.error||new Error('abort'));
+});}
+const getMeta=k=>tx('meta','readonly',s=>s.get(k));
+const setMeta=(k,v)=>tx('meta','readwrite',s=>s.put(v,k));
+const dbAll=()=>tx('images','readonly',s=>s.getAll());
+const dbAdd=rec=>tx('images','readwrite',s=>s.add(rec));
+const dbDelMany=ids=>tx('images','readwrite',s=>{ids.forEach(id=>s.delete(id));});
+const dbClear=()=>tx('images','readwrite',s=>s.clear());
+const dbAlbums=()=>tx('albums','readonly',s=>s.getAll());
+const dbAddAlbum=rec=>tx('albums','readwrite',s=>s.add(rec));
+const dbPutAlbum=rec=>tx('albums','readwrite',s=>s.put(rec));
+const dbDelAlbum=id=>tx('albums','readwrite',s=>s.delete(id));
+function setAlbum(ids,aid){return new Promise((res,rej)=>{
+  const t=db.transaction('images','readwrite'),s=t.objectStore('images');
+  ids.forEach(id=>{const r=s.get(id);r.onsuccess=()=>{const rec=r.result;if(rec){rec.albumId=aid;s.put(rec);}};});
+  t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'));
+});}
+
+/* ---------- PIN ---------- */
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const randHex=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
+function fallbackHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(16);}
+async function hashPin(pin,salt){
+  if(window.crypto&&crypto.subtle){
+    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},key,256);
+    return hex(bits);
+  }
+  return fallbackHash(salt+':'+pin);
+}
+
+const pad={buf:'',resolve:null,cancelable:false};
+let ready=false,locked=true,unlocking=false,skipLockUntil=0;
+
+function buildPad(){
+  const p=$('#pad');
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
+    const b=document.createElement('button');
+    if(!k){b.className='ghost';b.disabled=true;}
+    else if(k==='⌫'){b.innerHTML='<i data-i="back"></i>';b.setAttribute('aria-label','Hapus angka');b.onclick=padBack;}
+    else{b.textContent=k;b.onclick=()=>padPress(k);}
+    p.appendChild(b);
+  });
+  icons(p);
+}
+function drawDots(){document.querySelectorAll('#dots span').forEach((d,i)=>d.classList.toggle('on',i<pad.buf.length));}
+function padBack(){if(!pad.resolve)return;pad.buf=pad.buf.slice(0,-1);drawDots();}
+function padPress(d){
+  if(!pad.resolve||pad.buf.length>=6)return;
+  pad.buf+=d;drawDots();
+  if(pad.buf.length===6){
+    const v=pad.buf,r=pad.resolve;pad.resolve=null;pad.buf='';
+    setTimeout(()=>r(v),120);
+  }
+}
+function pinPrompt({title,sub='',cancelable=false}){
+  return new Promise(res=>{
+    pad.buf='';pad.resolve=res;pad.cancelable=cancelable;
+    $('#lockTitle').textContent=title;$('#lockSub').textContent=sub;
+    $('#lockCancel').hidden=!cancelable;
+    drawDots();showLock();
+  });
+}
+$('#lockCancel').onclick=()=>{if(pad.resolve&&pad.cancelable){const r=pad.resolve;pad.resolve=null;pad.buf='';r(null);}};
+function shake(){const b=$('#lockbox');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}
+function showLock(){$('#lock').classList.add('show');}
+function hideLock(){if(locked)return;$('#lock').classList.remove('show');}
+
+async function waitLockout(){
+  const until=(await getMeta('lockUntil'))||0;
+  if(until<=Date.now())return;
+  $('#lockTitle').textContent='Terkunci sementara';
+  await new Promise(res=>{
+    const tick=()=>{const s=Math.ceil((until-Date.now())/1000);if(s<=0){clearInterval(iv);res();}else $('#lockSub').textContent='Terlalu banyak salah. Coba lagi dalam '+s+' detik';};
+    const iv=setInterval(tick,500);tick();
+  });
+}
+async function setupPin(){
+  let sub='Jangan sampai lupa, tidak ada fitur reset';
+  while(true){
+    const a=await pinPrompt({title:'Buat PIN (6 angka)',sub});
+    const b=await pinPrompt({title:'Ulangi PIN',sub:''});
+    if(a===b){const salt=randHex(16);await setMeta('pinSalt',salt);await setMeta('pinHash',await hashPin(a,salt));return;}
+    shake();sub='PIN tidak sama, coba lagi';
+  }
+}
+async function unlockFlow(){
+  if(unlocking||!ready)return;
+  unlocking=true;
+  try{
+    showLock();
+    const hash=await getMeta('pinHash'),salt=await getMeta('pinSalt');
+    if(!hash){await setupPin();}
+    else{
+      let sub='';
+      while(true){
+        await waitLockout();
+        const p=await pinPrompt({title:'Masukkan PIN',sub});
+        if(p===null)continue;
+        if(await hashPin(p,salt)===hash){await setMeta('fails',0);break;}
+        const f=((await getMeta('fails'))||0)+1;await setMeta('fails',f);
+        if(f%5===0)await setMeta('lockUntil',Date.now()+Math.min(30*2**(f/5-1),600)*1000);
+        shake();sub='PIN salah';
+      }
+    }
+    locked=false;hideLock();
+    await refresh();
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  }finally{unlocking=false;}
+}
+async function changePin(){
+  closeModal();
+  const salt=await getMeta('pinSalt'),hash=await getMeta('pinHash');
+  try{
+    let sub='';
+    while(true){
+      const cur0=await pinPrompt({title:'PIN saat ini',sub,cancelable:true});
+      if(cur0===null)return;
+      if(await hashPin(cur0,salt)===hash)break;
+      shake();sub='PIN salah';
+    }
+    let sub2='6 angka';
+    while(true){
+      const a=await pinPrompt({title:'PIN baru',sub:sub2,cancelable:true});if(a===null)return;
+      const b=await pinPrompt({title:'Ulangi PIN baru',sub:'',cancelable:true});if(b===null)return;
+      if(a===b){const ns=randHex(16);await setMeta('pinSalt',ns);await setMeta('pinHash',await hashPin(a,ns));toast('PIN diganti');return;}
+      shake();sub2='PIN tidak sama, coba lagi';
+    }
+  }finally{hideLock();}
+}
+function lockApp(){
+  if(!ready)return;
+  locked=true;
+  if(pad.resolve&&pad.cancelable){const r=pad.resolve;pad.resolve=null;r(null);}
+  pad.buf='';drawDots();
+  closeViewerUI();
+  closeModal();
+  layers.length=0;
+  selMode=false;sel.clear();
+  view={t:'all'};
+  clearGrid();
+  showLock();
+}
+
+/* ---------- toast & dialog ---------- */
+let toastT;
+function toast(msg,ms=2400){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);if(ms)toastT=setTimeout(()=>t.classList.remove('show'),ms);}
+let modalResolve=null;
+function openSheet(build){
+  const s=$('#sheet');s.innerHTML='';build(s);icons(s);
+  $('#modal').hidden=false;
+}
+function closeModal(){
+  $('#modal').hidden=true;
+  if(modalResolve){const r=modalResolve;modalResolve=null;r(null);}
+}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+function cancelModalPromise(){if(modalResolve){const o=modalResolve;modalResolve=null;o(null);}}
+function dialog({title,text,actions,check}){
+  cancelModalPromise();
+  return new Promise(res=>{
+    modalResolve=res;
+    openSheet(s=>{
+      s.append(h('div','sheet-title',title));
+      if(text)s.append(h('p','sheet-text',text));
+      let cb=null;
+      if(check){const l=h('label','chk-row');cb=document.createElement('input');cb.type='checkbox';l.append(cb,document.createTextNode(check));s.append(l);}
+      const row=h('div','btnrow');
+      actions.forEach(a=>{
+        const b=h('button','btn '+(a.kind||''),a.label);
+        b.onclick=()=>{const r=modalResolve;modalResolve=null;closeModal();if(r)r({v:a.value,checked:cb?cb.checked:false});};
+        row.append(b);
+      });
+      s.append(row);
+    });
+  });
+}
+async function confirmBox(title,text,ok,danger){
+  const r=await dialog({title,text,actions:[{label:'Batal',value:false},{label:ok,value:true,kind:danger?'danger':'primary'}]});
+  return !!(r&&r.v);
+}
+function promptName(title,value,okLabel,validate){
+  cancelModalPromise();
+  return new Promise(res=>{
+    modalResolve=res;
+    openSheet(s=>{
+      s.append(h('div','sheet-title',title));
+      const inp=document.createElement('input');
+      inp.className='txt';inp.type='text';inp.maxLength=40;inp.value=value||'';inp.placeholder='Nama album';
+      inp.setAttribute('autocomplete','off');
+      const err=h('div','err','');
+      inp.addEventListener('input',()=>{err.textContent='';});
+      s.append(inp,err);
+      const row=h('div','btnrow');
+      const c=h('button','btn','Batal'),o=h('button','btn primary',okLabel);
+      const done=v=>{const r=modalResolve;modalResolve=null;closeModal();if(r)r(v);};
+      c.onclick=()=>done(null);
+      o.onclick=()=>{
+        const v=inp.value.trim();if(!v){inp.focus();return;}
+        const m=validate?validate(v):null;
+        if(m){err.textContent=m;inp.focus();return;}
+        done(v);
+      };
+      inp.onkeydown=e=>{if(e.key==='Enter')o.onclick();};
+      row.append(c,o);s.append(row);
+      setTimeout(()=>{inp.focus();inp.select();},60);
+    });
+  });
+}
+function chooseAlbum(){
+  cancelModalPromise();
+  return new Promise(res=>{
+    modalResolve=res;
+    openSheet(s=>{
+      s.append(h('div','sheet-title','Pindah ke album'));
+      const pick=v=>{const r=modalResolve;modalResolve=null;closeModal();if(r)r(v);};
+      const cnt=new Map();items.forEach(i=>{if(i.albumId!=null)cnt.set(i.albumId,(cnt.get(i.albumId)||0)+1);});
+      row(s,'plus','Album baru…',()=>pick({isNew:true}));
+      albums.forEach(a=>row(s,'folder',a.name+' ('+(cnt.get(a.id)||0)+')',()=>pick({albumId:a.id})));
+      row(s,'close','Keluarkan dari album',()=>pick({albumId:null}));
+    });
+  });
+}
+
+/* ---------- riwayat (tombol Back Android) ---------- */
+const layers=[];let ignorePop=0;
+function pushLayer(n){history.pushState({n},'');layers.push(n);}
+function popLayer(n){const i=layers.lastIndexOf(n);if(i<0)return;layers.splice(i,1);ignorePop++;history.back();}
+window.addEventListener('popstate',()=>{
+  if(ignorePop>0){ignorePop--;return;}
+  const n=layers.pop();
+  if(n==='viewer')closeViewerUI();
+  else if(n==='sel')exitSelectUI();
+  else if(n==='album'){view={t:'albums'};render();}
+});
+
+/* ---------- galeri ---------- */
+let items=[],albums=[],cur=[],view={t:'all'};
+const urls=new Map();
+let selMode=false;const sel=new Set();
+const albumById=id=>albums.find(a=>a.id===id);
+function thumbUrl(it){let u=urls.get(it.id);if(!u){u=URL.createObjectURL(it.thumb||it.blob);urls.set(it.id,u);}return u;}
+function clearGrid(){$('#grid').innerHTML='';urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();items=[];albums=[];cur=[];$('#count').textContent='';$('#empty').hidden=true;}
+function computeCur(){cur=view.t==='album'?items.filter(i=>i.albumId===view.id):items;}
+async function refresh(){
+  items=(await dbAll()).sort((a,b)=>b.id-a.id);
+  albums=(await dbAlbums()).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+  if(view.t==='album'&&!albumById(view.id)){view={t:'albums'};}
+  render();
+}
+function setEmpty(t,x){$('#emptyT').textContent=t;$('#emptyX').textContent=x;$('#empty').hidden=false;}
+function render(){
+  computeCur();
+  const g=$('#grid');g.innerHTML='';
+  g.classList.toggle('albums',view.t==='albums');
+  $('#empty').hidden=true;
+  if(view.t==='albums')renderAlbums(g);else renderImages(g);
+  syncHeader();syncSel();
+}
+function renderImages(g){
+  const frag=document.createDocumentFragment();
+  for(const it of cur){
+    const d=h('div','tile'+(sel.has(it.id)?' sel':''));d.dataset.id=it.id;
+    const im=new Image();im.alt='';im.decoding='async';im.loading='lazy';im.draggable=false;im.src=thumbUrl(it);
+    d.append(im,h('span','chk','✓'));
+    frag.append(d);
+  }
+  g.append(frag);
+  if(!cur.length){
+    if(view.t==='album')setEmpty('Album masih kosong','Tekan tombol + untuk menambah gambar langsung ke album ini, atau pindahkan gambar dari tab Semua.');
+    else setEmpty('Belum ada gambar','Tekan tombol + untuk menambahkan gambar dari galeri HP. Tahan sebuah gambar untuk memilih banyak sekaligus.');
+  }
+}
+function renderAlbums(g){
+  const cnt=new Map(),cover=new Map();
+  for(const it of items){
+    if(it.albumId==null)continue;
+    cnt.set(it.albumId,(cnt.get(it.albumId)||0)+1);
+    if(!cover.has(it.albumId))cover.set(it.albumId,it);
+  }
+  const frag=document.createDocumentFragment();
+  for(const a of albums){
+    const d=h('div','acard');d.dataset.id=a.id;
+    const cv=h('div','cover'),c=cover.get(a.id);
+    if(c){const im=new Image();im.alt='';im.decoding='async';im.draggable=false;im.src=thumbUrl(c);cv.append(im);}
+    else{const ic=document.createElement('i');ic.dataset.i='folder';cv.append(ic);}
+    d.append(cv,h('div','aname',a.name),h('div','acount',(cnt.get(a.id)||0)+' gambar'));
+    frag.append(d);
+  }
+  g.append(frag);icons(g);
+  if(!albums.length)setEmpty('Belum ada album','Tekan tombol + untuk membuat album pertama. Satu gambar bisa masuk ke satu album.');
+}
+function syncHeader(){
+  const inAlbum=view.t==='album',a=inAlbum?albumById(view.id):null;
+  $('#title').textContent=inAlbum&&a?a.name:'Galeri';
+  $('#btnBack').hidden=!inAlbum;
+  $('#count').textContent=view.t==='albums'?(albums.length?albums.length+' album':''):(cur.length?cur.length+' gambar':'');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view.t==='albums'?'albums':'all')));
+  $('#fab').setAttribute('aria-label',view.t==='albums'?'Album baru':'Tambah gambar');
+}
+async function deleteIds(ids){
+  await dbDelMany(ids);
+  for(const id of ids){const u=urls.get(id);if(u){URL.revokeObjectURL(u);urls.delete(id);}}
+  items=items.filter(i=>!ids.includes(i.id));
+}
+
+/* tab & album */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  const t=b.dataset.v;if((t==='albums')===(view.t==='albums'))return;
+  view={t};render();window.scrollTo(0,0);
+});
+function openAlbum(id){view={t:'album',id};pushLayer('album');render();window.scrollTo(0,0);}
+$('#btnBack').onclick=()=>{popLayer('album');view={t:'albums'};render();};
+function nameTaken(name,exceptId){const n=name.toLowerCase();return albums.some(a=>a.id!==exceptId&&a.name.toLowerCase()===n);}
+async function createAlbum(name){
+  if(nameTaken(name)){toast('Nama album sudah ada');return null;}
+  const id=await dbAddAlbum({name,created:Date.now()});
+  albums=(await dbAlbums()).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+  return id;
+}
+const dupMsg=(v,exceptId)=>nameTaken(v,exceptId)?'Nama album sudah ada':null;
+async function newAlbumFlow(){
+  const name=await promptName('Album baru','','Buat',v=>dupMsg(v));if(!name)return;
+  const id=await createAlbum(name);if(id==null)return;
+  render();toast('Album "'+name+'" dibuat');
+}
+async function moveItems(ids){
+  const r=await chooseAlbum();if(!r)return false;
+  let aid=r.albumId;
+  if(r.isNew){
+    const name=await promptName('Album baru','','Buat',v=>dupMsg(v));if(!name)return false;
+    aid=await createAlbum(name);if(aid==null)return false;
+  }
+  await setAlbum(ids,aid);
+  await refresh();
+  const a=aid==null?null:albumById(aid);
+  toast(a?ids.length+' gambar dipindah ke "'+a.name+'"':ids.length+' gambar dikeluarkan dari album',3000);
+  return true;
+}
+function openAlbumMenu(){
+  const a=albumById(view.id);if(!a)return;
+  openSheet(s=>{
+    s.append(h('div','sheet-title',a.name));
+    row(s,'edit','Ganti nama album',async()=>{
+      closeModal();
+      const nm=await promptName('Ganti nama album',a.name,'Simpan',v=>dupMsg(v,a.id));if(!nm)return;
+      a.name=nm;await dbPutAlbum(a);await refresh();toast('Nama album diganti');
+    });
+    row(s,'download','Ekspor album (.zip)',()=>{closeModal();exportItems(cur);});
+    row(s,'trash','Hapus album',async()=>{
+      closeModal();
+      const inA=items.filter(i=>i.albumId===a.id);
+      const r=await dialog({
+        title:'Hapus album "'+a.name+'"?',
+        text:inA.length?'Ada '+inA.length+' gambar di album ini. Secara default gambarnya tetap ada di tab Semua.':'Album ini kosong.',
+        check:inA.length?'Hapus juga semua gambar di dalamnya':null,
+        actions:[{label:'Batal',value:false},{label:'Hapus album',value:true,kind:'danger'}]
+      });
+      if(!r||!r.v)return;
+      const ids=inA.map(i=>i.id);
+      if(r.checked&&ids.length)await deleteIds(ids);else if(ids.length)await setAlbum(ids,null);
+      await dbDelAlbum(a.id);
+      popLayer('album');view={t:'albums'};
+      await refresh();toast('Album dihapus');
+    },'danger');
+  });
+}
+
+/* seleksi */
+function syncSel(){
+  document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('sel',sel.has(+t.dataset.id)));
+  document.body.classList.toggle('selecting',selMode);
+  $('#topMain').hidden=selMode;$('#topSel').hidden=!selMode;
+  $('#tabs').hidden=selMode||view.t==='album';
+  $('#selCount').textContent=sel.size+' dipilih';
+  $('#fab').hidden=selMode;
+}
+function enterSelect(id){
+  selMode=true;sel.clear();if(id!=null)sel.add(id);
+  if(!layers.includes('sel'))pushLayer('sel');
+  syncSel();
+}
+function exitSelectUI(){selMode=false;sel.clear();syncSel();}
+function leaveSelect(){exitSelectUI();popLayer('sel');}
+function toggleSel(id){sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size){leaveSelect();return;}syncSel();}
+
+const grid=$('#grid');let lpTimer=null,lpFired=false,sx=0,sy=0;
+grid.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.tile');if(!t)return;
+  lpFired=false;sx=e.clientX;sy=e.clientY;clearTimeout(lpTimer);
+  lpTimer=setTimeout(()=>{lpFired=true;if(navigator.vibrate)navigator.vibrate(15);if(!selMode)enterSelect(+t.dataset.id);else toggleSel(+t.dataset.id);},450);
+});
+grid.addEventListener('pointermove',e=>{if(lpTimer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(lpTimer);lpTimer=null;}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>grid.addEventListener(ev,()=>{clearTimeout(lpTimer);lpTimer=null;}));
+grid.addEventListener('click',e=>{
+  const ac=e.target.closest('.acard');
+  if(ac){openAlbum(+ac.dataset.id);return;}
+  const t=e.target.closest('.tile');if(!t)return;
+  if(lpFired){lpFired=false;return;}
+  const id=+t.dataset.id;
+  if(selMode)toggleSel(id);else openViewer(cur.findIndex(x=>x.id===id));
+});
+grid.addEventListener('contextmenu',e=>e.preventDefault());
+
+$('#selClose').onclick=leaveSelect;
+$('#selAll').onclick=()=>{if(sel.size===cur.length)sel.clear();else cur.forEach(i=>sel.add(i.id));if(!sel.size){leaveSelect();return;}syncSel();};
+$('#selMove').onclick=async()=>{const ids=[...sel];if(!ids.length)return;if(await moveItems(ids))leaveSelect();};
+$('#selExport').onclick=()=>exportItems(items.filter(i=>sel.has(i.id)));
+$('#selDel').onclick=async()=>{
+  const ids=[...sel];if(!ids.length)return;
+  if(!(await confirmBox('Hapus '+ids.length+' gambar?','Gambar dihapus permanen dari galeri ini dan tidak bisa dikembalikan.','Hapus',true)))return;
+  await deleteIds(ids);leaveSelect();render();toast(ids.length+' gambar dihapus');
+};
+
+/* ---------- viewer ---------- */
+let vIdx=-1,vUrl=null;
+function openViewer(i){
+  if(i<0)return;vIdx=i;showV();$('#viewer').hidden=false;
+  pushLayer('viewer');
+}
+function showV(){
+  const it=cur[vIdx];if(!it){closeViewer();return;}
+  if(vUrl)URL.revokeObjectURL(vUrl);
+  vUrl=URL.createObjectURL(it.blob);$('#vImg').src=vUrl;
+  $('#vInfo').textContent=(vIdx+1)+' / '+cur.length;
+  $('#vPrev').hidden=vIdx<=0;$('#vNext').hidden=vIdx>=cur.length-1;
+}
+function closeViewerUI(){$('#viewer').hidden=true;$('#vImg').removeAttribute('src');if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null;}vIdx=-1;}
+function closeViewer(){closeViewerUI();popLayer('viewer');}
+function vGo(d){const n=vIdx+d;if(n<0||n>=cur.length)return;vIdx=n;showV();}
+$('#vClose').onclick=closeViewer;
+$('#vPrev').onclick=()=>vGo(-1);$('#vNext').onclick=()=>vGo(1);
+let tx0=null,ty0=0;
+$('#vStage').addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||(window.visualViewport&&visualViewport.scale>1.02)){tx0=null;return;}
+  tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;
+},{passive:true});
+$('#vStage').addEventListener('touchend',e=>{
+  if(tx0==null)return;const t=e.changedTouches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;tx0=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)vGo(dx<0?1:-1);
+},{passive:true});
+$('#vSave').onclick=()=>{const it=cur[vIdx];if(it){downloadBlob(it.blob,it.name);toast('Disimpan ke Download. Hapus setelah dipindah.',3200);}};
+$('#vMove').onclick=async()=>{
+  const it=cur[vIdx];if(!it)return;
+  if(!(await moveItems([it.id])))return;
+  if(!cur.length){closeViewer();return;}
+  vIdx=Math.min(vIdx,cur.length-1);showV();
+};
+$('#vDel').onclick=async()=>{
+  const it=cur[vIdx];if(!it)return;
+  if(!(await confirmBox('Hapus gambar ini?','Dihapus permanen dari galeri ini.','Hapus',true)))return;
+  await deleteIds([it.id]);
+  render();
+  if(!cur.length){closeViewer();return;}
+  vIdx=Math.min(vIdx,cur.length-1);showV();
+};
+
+/* ---------- impor ---------- */
+async function makeThumb(blob){
+  try{
+    const bmp=await createImageBitmap(blob);
+    const sc=Math.min(1,420/Math.max(bmp.width,bmp.height));
+    const cw=Math.max(1,Math.round(bmp.width*sc)),ch=Math.max(1,Math.round(bmp.height*sc));
+    const c=document.createElement('canvas');c.width=cw;c.height=ch;
+    const x=c.getContext('2d');x.fillStyle='#e7e1d3';x.fillRect(0,0,cw,ch);x.drawImage(bmp,0,0,cw,ch);
+    if(bmp.close)bmp.close();
+    return await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
+  }catch(e){return null;}
+}
+async function addFiles(entries,{dedupe=false}={}){
+  let ok=0,fail=0,dup=0,quota=false;
+  const existing=dedupe?new Set(items.map(i=>i.name+'|'+i.size)):null;
+  for(let i=0;i<entries.length;i++){
+    const f=entries[i].file,albumId=entries[i].albumId;
+    if(existing&&existing.has(f.name+'|'+f.size)){dup++;continue;}
+    toast('Menyimpan '+(i+1)+' / '+entries.length+'…',0);
+    try{
+      const thumb=await makeThumb(f);
+      await dbAdd({name:f.name||('gambar-'+Date.now()),type:f.type||guessType(f.name),size:f.size,added:Date.now(),albumId:albumId==null?null:albumId,blob:f,thumb});
+      ok++;if(existing)existing.add(f.name+'|'+f.size);
+    }catch(err){fail++;if(err&&err.name==='QuotaExceededError'){quota=true;break;}}
+  }
+  return {ok,fail,dup,quota};
+}
+let pickAlbum=null;
+function pickImages(){pickAlbum=view.t==='album'?view.id:null;skipLockUntil=Date.now()+120000;const f=$('#fileIn');f.value='';f.click();}
+$('#fab').onclick=()=>{if(view.t==='albums')newAlbumFlow();else pickImages();};
+$('#fileIn').addEventListener('cancel',()=>{skipLockUntil=0;});
+$('#fileIn').addEventListener('change',async e=>{
+  skipLockUntil=0;
+  const imgs=[...e.target.files].filter(isImage);
+  if(!imgs.length){if(e.target.files.length)toast('Tidak ada gambar yang dipilih');return;}
+  const aid=pickAlbum&&albumById(pickAlbum)?pickAlbum:null;
+  const r=await addFiles(imgs.map(file=>({file,albumId:aid})));
+  if(!locked)await refresh();
+  let msg=r.ok+' gambar disimpan';
+  if(r.quota)msg+='. Penyimpanan penuh, sisanya tidak masuk';
+  else if(r.fail)msg+=', '+r.fail+' gagal';
+  toast(msg,3500);
+  if(r.ok&&!locked&&!(await getMeta('noOrigWarn'))){
+    const d=await dialog({
+      title:'Satu langkah lagi',
+      text:'Gambar aslinya MASIH ADA di Galeri/Foto HP dan masih bisa muncul di picker aplikasi lain.\n\nHapus aslinya dari Galeri, lalu kosongkan juga folder Sampah/Terhapus di aplikasi galeri itu supaya benar-benar tersembunyi.',
+      check:'Jangan ingatkan lagi',
+      actions:[{label:'Mengerti',value:true,kind:'primary'}]
+    });
+    if(d&&d.checked)await setMeta('noOrigWarn',1);
+  }
+});
+
+/* ---------- ekspor / pulihkan ---------- */
+function downloadBlob(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name||'gambar';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+function pathFor(it){const a=it.albumId!=null?albumById(it.albumId):null;return (a?safeSeg(a.name)+'/':'')+it.name;}
+async function exportItems(list){
+  if(!list.length){toast('Belum ada gambar');return;}
+  if(list.length===1){downloadBlob(list[0].blob,list[0].name);toast('Disimpan ke Download. Hapus setelah dipindah.',3200);return;}
+  const ok=await confirmBox('Ekspor '+list.length+' gambar','File .zip akan masuk ke folder Download dan TERLIHAT di file manager serta picker aplikasi lain. Gambar dikelompokkan dalam folder sesuai nama album. Pindahkan ke tempat aman, lalu hapus dari Download.','Ekspor',false);
+  if(!ok)return;
+  try{
+    const z=await makeZip(list.map(it=>({name:pathFor(it),blob:it.blob})),(i,n)=>toast('Membuat backup '+i+' / '+n+'…',0));
+    downloadBlob(z,'galeri-backup-'+stamp()+'.zip');
+    toast('Backup dibuat, cek folder Download',3800);
+  }catch(e){toast('Gagal membuat backup (memori kurang?)',3500);}
+}
+$('#zipIn').addEventListener('cancel',()=>{skipLockUntil=0;});
+$('#zipIn').addEventListener('change',async e=>{
+  skipLockUntil=0;
+  const f=e.target.files[0];if(!f)return;
+  try{
+    toast('Membaca backup…',0);
+    const {files,skipped}=await readZip(f);
+    const imgs=files.filter(x=>isImage(x));
+    if(!imgs.length){toast(skipped?'Zip ini terkompres, hanya backup dari aplikasi ini yang didukung':'Tidak ada gambar di zip',4000);return;}
+    const map=new Map();
+    for(const nm of [...new Set(imgs.map(x=>x.folder).filter(Boolean))]){
+      const ex=albums.find(a=>a.name.toLowerCase()===nm.toLowerCase());
+      if(ex)map.set(nm,ex.id);
+      else{const id=await createAlbum(nm.slice(0,40));if(id!=null)map.set(nm,id);}
+    }
+    const entries=imgs.map(x=>({file:new File([x.blob],x.name,{type:x.blob.type}),albumId:x.folder?(map.get(x.folder)??null):null}));
+    const r=await addFiles(entries,{dedupe:true});
+    if(!locked)await refresh();
+    let msg=r.ok+' gambar dipulihkan';
+    if(r.dup)msg+=', '+r.dup+' sudah ada';
+    if(skipped)msg+=', '+skipped+' dilewati';
+    if(r.quota)msg+='. Penyimpanan penuh';
+    toast(msg,4000);
+  }catch(err){toast('File zip tidak bisa dibaca',3500);}
+});
+
+/* ---------- pengaturan ---------- */
+function row(s,icon,label,fn,cls){
+  const b=h('button','row '+(cls||''));b.innerHTML='<i data-i="'+icon+'"></i><span></span>';b.lastChild.textContent=label;b.onclick=fn;s.append(b);
+}
+async function storageInfo(){
+  try{
+    const e=await navigator.storage.estimate();
+    const p=navigator.storage.persisted?await navigator.storage.persisted():null;
+    return 'Terpakai '+fmt(e.usage||0)+' dari ±'+fmt(e.quota||0)+(p===true?' · penyimpanan permanen aktif':p===false?' · belum permanen':'');
+  }catch(e){return '';}
+}
+function openSettings(){
+  openSheet(s=>{
+    s.append(h('div','sheet-title','Pengaturan'));
+    row(s,'lock','Kunci sekarang',()=>{closeModal();lockApp();unlockFlow();});
+    row(s,'key','Ganti PIN',changePin);
+    row(s,'download','Ekspor semua (backup .zip)',()=>{closeModal();exportItems(items);});
+    row(s,'upload','Pulihkan dari backup (.zip)',()=>{closeModal();skipLockUntil=Date.now()+120000;const z=$('#zipIn');z.value='';z.click();});
+    row(s,'trash','Hapus semua gambar',async()=>{
+      closeModal();
+      if(!items.length){toast('Galeri sudah kosong');return;}
+      if(!(await confirmBox('Hapus SEMUA gambar?','Ada '+items.length+' gambar. Album tetap ada tapi jadi kosong. Ini tidak bisa dibatalkan. Pastikan sudah backup.','Hapus semua',true)))return;
+      await dbClear();urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();items=[];render();toast('Semua gambar dihapus');
+    },'danger');
+    const info=h('p','sheet-note','');s.append(info);
+    storageInfo().then(t=>{info.textContent=t;});
+    s.append(h('p','sheet-note','Gambar disimpan di penyimpanan internal browser khusus aplikasi ini, jadi tidak muncul di Galeri, file manager, atau picker aplikasi lain. Menghapus data situs/cache Chrome akan menghapus semua gambar dan album, jadi lakukan backup berkala.'));
+  });
+}
+$('#btnMenu').onclick=()=>{if(view.t==='album')openAlbumMenu();else openSettings();};
+$('#btnLock').onclick=()=>{lockApp();unlockFlow();};
+
+/* ---------- kunci otomatis ---------- */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(Date.now()<skipLockUntil)return;lockApp();}
+  else{skipLockUntil=0;if(locked)unlockFlow();}
+});
+
+/* ---------- mulai ---------- */
+(async function init(){
+  icons();buildPad();
+  try{await openDB();}
+  catch(e){document.body.innerHTML='<p style="padding:28px;line-height:1.6">Browser ini tidak mengizinkan penyimpanan (IndexedDB). Buka lewat Chrome biasa, bukan mode samaran.</p>';return;}
+  ready=true;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  unlockFlow();
+})();
+</script>
+</body>
+</html>
